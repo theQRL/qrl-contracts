@@ -33,7 +33,13 @@ A change to a contract's behaviour, storage layout or public API is breaking for
    - creates the GitHub release
 3. The remaining jobs attach checksums, SBOMs, build attestations and SLSA provenance for the published tarball to the GitHub release.
 
-If `main` has advanced since the run was triggered, semantic-release finds its branch behind the remote and publishes nothing. The run triggered by the newer commit releases everything instead.
+A run only ever releases the commit that triggered it. What happens when `main` advances during a run depends on when:
+
+- **Before semantic-release starts:** it finds its branch behind the remote and publishes nothing. A later run picks up the accumulated changes.
+- **After that check, before the release commit is pushed:** the push is rejected, the run fails, and nothing is tagged or published. A later run picks up the accumulated changes.
+- **After the release commit is pushed:** semantic-release does not check again, so this run still tags and publishes its own commit. The newer commit is not included; a later run handles it.
+
+A later run is not always the one the newer commit triggered. Runs on `main` queue one at a time, and only one can wait: if another push arrives while a run is pending, GitHub cancels the pending run and the newest one takes its place. Whichever run does go ahead releases the accumulated changes only if commit analysis finds a releasable commit among them (`fix:`, `perf:`, `feat:` or a breaking change). Otherwise it publishes nothing, for example when every commit since the last release is `docs:`.
 
 npm publishing uses trusted publishing (OIDC). There is no npm token in the repository.
 

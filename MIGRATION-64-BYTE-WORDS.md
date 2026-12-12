@@ -14,11 +14,17 @@ If unchecked access to packed arrays is needed later, add it under explicit name
 
 Unaffected: `unsafeAccess` for `address[]`, `bytes[]` and `string[]` storage arrays (one element per slot), every `unsafeMemoryAccess` overload, `unsafeSetLength`, and the sorted-array searches (`lowerBound`, `upperBound`, `findUpperBound`), which read packed elements internally.
 
-## Storage slots as `bytes32`
+## Storage slots as `bytes64`
 
-A storage key is 256 bits wide. `StorageSlot` and `SlotDerivation` take and return that key as a `bytes32`, so `bytes32(uint256(n))` is slot `n`. Derived slots match the compiler's layout for mappings and dynamic arrays, where keys and slot numbers are hashed as 64-byte words.
+A storage key is 512 bits wide and the chain keys storage by all of them: two slots that differ only above bit 255 are two entries. `StorageSlot` and `SlotDerivation` take and return that key as a `bytes64`, so `bytes64(uint512(n))` is slot `n`.
+
+Derived slots match the layout of the Hyperion 0.4.0 compiler for mappings and dynamic arrays: `keccak512(h(k) . p)` and `keccak512(p)`, with keys and slot numbers hashed as 64-byte words and all 64 bytes of the hash used as the slot. The same holds for the `p` of a nested mapping or array.
+
+`SlotDerivation.erc7201Slot(namespace)` is `keccak512(abi.encode(uint512(keccak512(bytes(namespace))) - 1)) & ~bytes64(uint512(0xff))`.
 
 `SlotDerivation.offset(slot, pos)` moves by whole slots. For an array of 32-byte elements, slot `pos` holds elements `2 * pos` and `2 * pos + 1`.
+
+Before Hyperion 0.4.0 these libraries used `bytes32` slots and Keccak-256. A contract that kept such a slot in a `bytes32` no longer compiles against them, and one compiled with 0.4.0 reads and writes other slots than the same source compiled before. See "Hyperion 0.4.0" below.
 
 ## Math
 
@@ -26,7 +32,35 @@ A storage key is 256 bits wide. `StorageSlot` and `SlotDerivation` take and retu
 
 ## Panic
 
-`Panic.panic(code)` reverts with the same data as a compiler-generated panic: selector `0xdf75fb3b` (`Panic(uint512)`) followed by the code as one 64-byte word.
+`Panic.panic(code)` reverts with the same data as a compiler-generated panic: selector `0x137f82bd` (the first four bytes of the Keccak-512 hash of `Panic(uint512)`) followed by the code as one 64-byte word. With compilers before 0.4.0 the selector was `0xdf75fb3b`.
+
+## Hyperion 0.4.0: Keccak-512 selectors, topics and storage
+
+The library needs Hyperion 0.4.0 or later, the compiler line of go-qrl v0.4.0 (QRL v2.0 RC1 testnet onwards). That release derives these with Keccak-512 where earlier ones used Keccak-256:
+
+- **Function and error selectors** are the first four bytes of the Keccak-512 hash of the signature. Every selector differs from the one an earlier compiler gave the same function, and so does every `type(I).interfaceId`. Use the member `selector`, or `keccak512`; `bytes4(keccak256("f(uint256)"))` compiles to a selector no function has.
+- **Event topics** are the whole 64-byte Keccak-512 hash, and an event's `selector` is a `bytes64`. A token compiled with an earlier compiler emits `Transfer` under a topic that current wallets, explorers and `@theqrl/web3` do not look for.
+- **Storage slots** of mapping values and dynamic array data are Keccak-512 hashes (see "Storage slots as `bytes64`").
+
+A contract deployed from an earlier build of this library keeps working at its address but speaks the old selectors and topics; it is not upgraded by recompiling its callers. Redeploy it from a 0.4.0 build.
+
+The library's sources changed in `Panic` (the selector), `SlotDerivation`, `StorageSlot` and the slot helpers in `Arrays`. The token contracts and interfaces are unchanged in source; their compiled selectors, topics, interface IDs and storage layout all change with the compiler.
+
+## Ethereum standards keep their names
+
+Standards that have no SQRC identifier are named as the Hyperion documentation names them, by their ERC or EIP number. The `ZRC` prefix used before is gone:
+
+| Before | Now |
+|---|---|
+| `utils/introspection/ZRC165.hyp`, `ZRC165` | `utils/introspection/ERC165.hyp`, `ERC165` |
+| `utils/introspection/IZRC165.hyp`, `interfaces/IZRC165.hyp`, `IZRC165` | `utils/introspection/IERC165.hyp`, `interfaces/IERC165.hyp`, `IERC165` |
+| `interfaces/IZRC4906.hyp`, `IZRC4906` | `interfaces/IERC4906.hyp`, `IERC4906` |
+| `interfaces/draft-IZRC6093.hyp` | `interfaces/draft-IERC6093.hyp` |
+| `SlotDerivation.zrc7201Slot` | `SlotDerivation.erc7201Slot` |
+
+Only names and import paths change. The token standards keep their SQRC names (`SQRCTF1`, `SQRCTN1`, `SQRCTB1`).
+
+The name says which standard a contract follows, not that its values equal Ethereum's: interface identifiers and the ERC-7201 slot of a namespace are computed with Keccak-512 here and differ from the ones the same source has on Ethereum.
 
 ## Tests
 

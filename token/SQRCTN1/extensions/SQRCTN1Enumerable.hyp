@@ -5,7 +5,7 @@ pragma hyperion >=0.0;
 
 import {SQRCTN1} from "../SQRCTN1.hyp";
 import {ISQRCTN1Enumerable} from "./ISQRCTN1Enumerable.hyp";
-import {IZRC165} from "../../../interfaces/IZRC165.hyp";
+import {IERC165} from "../../../interfaces/IERC165.hyp";
 
 /**
  * @dev This implements an optional extension of {SQRCTN1} defined in the SQRC-TN1
@@ -37,8 +37,8 @@ abstract contract SQRCTN1Enumerable is SQRCTN1, ISQRCTN1Enumerable {
      */
     error SQRCTN1EnumerableForbiddenBatchMint();
 
-    /// @inheritdoc IZRC165
-    function supportsInterface(bytes4 interfaceId) public view virtual override(SQRCTN1, IZRC165) returns (bool) {
+    /// @inheritdoc IERC165
+    function supportsInterface(bytes4 interfaceId) public view virtual override(SQRCTN1, IERC165) returns (bool) {
         return interfaceId == type(ISQRCTN1Enumerable).interfaceId || super.supportsInterface(interfaceId);
     }
 

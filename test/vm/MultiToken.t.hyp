@@ -3,7 +3,7 @@
 pragma hyperion >=0.0;
 
 import {ISQRCTB1} from "../../token/SQRCTB1/ISQRCTB1.hyp";
-import {ISQRCTB1Errors} from "../../interfaces/draft-IZRC6093.hyp";
+import {ISQRCTB1Errors} from "../../interfaces/draft-IERC6093.hyp";
 import {AcceptingReceiver, AllocatingMultiToken, MultiToken, RejectingReceiver, Rejected, SilentReceiver, NOTE} from "./TokenMocks.hyp";
 
 contract MultiTokenTest is AcceptingReceiver {
@@ -15,7 +15,7 @@ contract MultiTokenTest is AcceptingReceiver {
         array[1] = b;
     }
 
-    function testEmitsTransferSingleOnMint() external returns (bytes32) {
+    function testEmitsTransferSingleOnMint() external returns (bytes64) {
         MultiToken token = new MultiToken();
         token.mint(ALICE, 7, 5, "");
         require(token.balanceOf(ALICE, 7) == 5);
@@ -23,7 +23,7 @@ contract MultiTokenTest is AcceptingReceiver {
         return ISQRCTB1.TransferSingle.selector;
     }
 
-    function testEmitsTransferBatchOnBatchMint() external returns (bytes32) {
+    function testEmitsTransferBatchOnBatchMint() external returns (bytes64) {
         MultiToken token = new MultiToken();
         token.mintBatch(ALICE, _pair(1, 2), _pair(10, 20), "");
         require(token.balanceOf(ALICE, 1) == 10 && token.balanceOf(ALICE, 2) == 20);

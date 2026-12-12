@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// QRL Contracts (last updated v0.1.0) (interfaces/draft-IZRC6093.hyp)
+// QRL Contracts (last updated v0.1.0) (interfaces/draft-IERC6093.hyp)
 pragma hyperion >=0.0;
 
 /**
  * @dev Standard SQRC-TF1 Errors
- * Interface of the ZRC-6093 custom errors for SQRC-TF1 tokens. ZRC-6093 is the QRL counterpart of
+ * Interface of the ERC-6093 custom errors for SQRC-TF1 tokens, as defined in
  * https://eips.ethereum.org/EIPS/eip-6093[EIP-6093].
  */
 interface ISQRCTF1Errors {
@@ -51,7 +51,7 @@ interface ISQRCTF1Errors {
 
 /**
  * @dev Standard SQRC-TN1 Errors
- * Interface of the ZRC-6093 custom errors for SQRC-TN1 tokens. ZRC-6093 is the QRL counterpart of
+ * Interface of the ERC-6093 custom errors for SQRC-TN1 tokens, as defined in
  * https://eips.ethereum.org/EIPS/eip-6093[EIP-6093].
  */
 interface ISQRCTN1Errors {
@@ -110,7 +110,7 @@ interface ISQRCTN1Errors {
 
 /**
  * @dev Standard SQRC-TB1 Errors
- * Interface of the ZRC-6093 custom errors for SQRC-TB1 tokens. ZRC-6093 is the QRL counterpart of
+ * Interface of the ERC-6093 custom errors for SQRC-TB1 tokens, as defined in
  * https://eips.ethereum.org/EIPS/eip-6093[EIP-6093].
  */
 interface ISQRCTB1Errors {

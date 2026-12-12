@@ -12,11 +12,11 @@ A library of Hyperion smart contracts for the QRL: token standards and the utili
 | `interfaces` | Standard interfaces and the custom errors the tokens revert with |
 | `utils` | `Strings`, `Arrays`, `StorageSlot`, `SlotDerivation`, `Panic`, `Counters`, `Comparators`, `Context` |
 | `utils/math` | `Math`, `SignedMath`, `SafeCast` |
-| `utils/introspection` | `ZRC165` interface detection |
+| `utils/introspection` | `ERC165` interface detection |
 
 ## Requirements
 
-Hyperion 0.3.1 or later, either the native `hypc` or [`@theqrl/hypc`](https://www.npmjs.com/package/@theqrl/hypc) (`hypcjs`), which needs Node.js 22.12 or later. Earlier compilers use a different panic encoding than `utils/Panic.hyp` emits.
+Hyperion 0.4.0 or later, either the native `hypc` or [`@theqrl/hypc`](https://www.npmjs.com/package/@theqrl/hypc) (`hypcjs`), which needs Node.js 22.12 or later. Earlier compilers give events a 32-byte topic; QRL v2.0 (from the RC1 testnet) and its tooling use the 64-byte topic that 0.4.0 emits, so a token built with an earlier compiler has events that wallets and explorers do not recognise. Compilers before 0.3.1 also use a different panic encoding than `utils/Panic.hyp` emits.
 
 ## Usage
 
@@ -26,7 +26,7 @@ npm install @theqrl/qrl-contracts
 
 ```hyperion
 // SPDX-License-Identifier: MIT
-pragma hyperion >=0.3.1;
+pragma hyperion >=0.4.0;
 
 import {SQRCTF1} from "@theqrl/qrl-contracts/token/SQRCTF1/SQRCTF1.hyp";
 
@@ -52,7 +52,7 @@ Inline assembly does not port unchanged. On the QRVM:
 - a word is 64 bytes, and the free-memory pointer is at `0x80`;
 - array and `bytes` data starts 64 bytes after the length;
 - an `address` fills a whole word, and a `bytes32` sits in its upper half;
-- a storage key is the low 256 bits of the slot.
+- a storage key is all 512 bits of the slot (`bytes64`), so two slots that differ only above bit 255 are distinct.
 
 ## Development
 

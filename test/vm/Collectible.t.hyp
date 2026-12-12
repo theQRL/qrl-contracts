@@ -3,11 +3,11 @@
 pragma hyperion >=0.0;
 
 import {ISQRCTN1} from "../../token/SQRCTN1/ISQRCTN1.hyp";
-import {ISQRCTN1Errors} from "../../interfaces/draft-IZRC6093.hyp";
+import {ISQRCTN1Errors} from "../../interfaces/draft-IERC6093.hyp";
 import {AcceptingReceiver, Collectible, CollectibleWithBaseURI, RejectingReceiver, Rejected, SilentReceiver, NOTE} from "./TokenMocks.hyp";
 
 contract CollectibleTest is AcceptingReceiver {
-    function testEmitsTransferOnSafeMint() external returns (bytes32) {
+    function testEmitsTransferOnSafeMint() external returns (bytes64) {
         Collectible token = new Collectible();
         token.safeMint(address(this), 1, "");
         require(token.ownerOf(1) == address(this));

@@ -7,9 +7,9 @@ import {SlotDerivation} from "../../utils/SlotDerivation.hyp";
 import {StorageSlot} from "../../utils/StorageSlot.hyp";
 
 contract SlotsTest {
-    using SlotDerivation for bytes32;
+    using SlotDerivation for bytes64;
     using SlotDerivation for string;
-    using StorageSlot for bytes32;
+    using StorageSlot for bytes64;
 
     mapping(address => uint256) private _byAddress;
     mapping(bool => uint256) private _byBool;
@@ -31,19 +31,21 @@ contract SlotsTest {
     address private constant BOB = address(uint512(0x2222) << 400 | 0xb0b);
     bytes32 private constant WORD_A = keccak256("a");
     bytes32 private constant WORD_B = keccak256("b");
+    bytes64 private constant SLOT_A = keccak512("a");
+    bytes64 private constant SLOT_B = keccak512("b");
 
-    function _read(bytes32 slot) private view returns (uint256) {
+    function _read(bytes64 slot) private view returns (uint256) {
         return slot.getUint256Slot().value;
     }
 
-    function _slotOf(uint256 position) private pure returns (bytes32) {
-        return bytes32(position);
+    function _slotOf(uint512 position) private pure returns (bytes64) {
+        return bytes64(position);
     }
 
     function testAddressKeysMatchCompilerLayout() external {
-        bytes32 base;
+        bytes64 base;
         assembly {
-            base := shl(256, _byAddress.slot)
+            base := _byAddress.slot
         }
         _byAddress[ALICE] = 11;
         _byAddress[BOB] = 22;
@@ -56,16 +58,16 @@ contract SlotsTest {
     }
 
     function testAddressKeysDifferingOnlyInHighBytesAreDistinct() external pure {
-        bytes32 base = _slotOf(7);
+        bytes64 base = _slotOf(7);
         address low = address(uint512(1));
         address high = address((uint512(1) << 300) | 1);
         require(base.deriveMapping(low) != base.deriveMapping(high));
     }
 
     function testBoolKeysMatchCompilerLayout() external {
-        bytes32 base;
+        bytes64 base;
         assembly {
-            base := shl(256, _byBool.slot)
+            base := _byBool.slot
         }
         _byBool[true] = 1;
         _byBool[false] = 2;
@@ -74,9 +76,9 @@ contract SlotsTest {
     }
 
     function testBytes32KeysMatchCompilerLayout() external {
-        bytes32 base;
+        bytes64 base;
         assembly {
-            base := shl(256, _byBytes32.slot)
+            base := _byBytes32.slot
         }
         _byBytes32[WORD_A] = 1;
         _byBytes32[WORD_B] = 2;
@@ -86,9 +88,9 @@ contract SlotsTest {
     }
 
     function testUintKeysMatchCompilerLayout() external {
-        bytes32 base;
+        bytes64 base;
         assembly {
-            base := shl(256, _byUint.slot)
+            base := _byUint.slot
         }
         _byUint[0] = 1;
         _byUint[1] = 2;
@@ -99,9 +101,9 @@ contract SlotsTest {
     }
 
     function testIntKeysMatchCompilerLayout() external {
-        bytes32 base;
+        bytes64 base;
         assembly {
-            base := shl(256, _byInt.slot)
+            base := _byInt.slot
         }
         _byInt[-1] = 1;
         _byInt[1] = 2;
@@ -112,11 +114,11 @@ contract SlotsTest {
     }
 
     function testStringAndBytesKeysMatchCompilerLayout() external {
-        bytes32 strings;
-        bytes32 blobs;
+        bytes64 strings;
+        bytes64 blobs;
         assembly {
-            strings := shl(256, _byString.slot)
-            blobs := shl(256, _byBytes.slot)
+            strings := _byString.slot
+            blobs := _byBytes.slot
         }
         string memory long = "a key that is longer than a single sixty-four byte word, so it spans several of them";
         _byString[""] = 1;
@@ -140,20 +142,20 @@ contract SlotsTest {
     }
 
     function testNestedMappingMatchesCompilerLayout() external {
-        bytes32 base;
+        bytes64 base;
         assembly {
-            base := shl(256, _nested.slot)
+            base := _nested.slot
         }
         _nested[5][ALICE] = 55;
         require(_read(base.deriveMapping(uint256(5)).deriveMapping(ALICE)) == 55);
     }
 
     function testArrayElementsMatchCompilerLayout() external {
-        bytes32 accounts;
-        bytes32 numbers;
+        bytes64 accounts;
+        bytes64 numbers;
         assembly {
-            accounts := shl(256, _accounts.slot)
-            numbers := shl(256, _numbers.slot)
+            accounts := _accounts.slot
+            numbers := _numbers.slot
         }
         _accounts.push(ALICE);
         _accounts.push(BOB);
@@ -223,11 +225,11 @@ contract SlotsTest {
     }
 
     function testStorageSlotAddressesStateVariables() external {
-        bytes32 plain;
-        bytes32 owner;
+        bytes64 plain;
+        bytes64 owner;
         assembly {
-            plain := shl(256, _plain.slot)
-            owner := shl(256, _owner.slot)
+            plain := _plain.slot
+            owner := _owner.slot
         }
         _plain = 77;
         _owner = ALICE;
@@ -240,35 +242,51 @@ contract SlotsTest {
     }
 
     function testDistinctSlotsHoldDistinctValues() external {
-        WORD_A.getUint256Slot().value = 1;
-        WORD_B.getUint256Slot().value = 2;
-        WORD_A.offset(1).getBooleanSlot().value = true;
-        WORD_B.offset(1).getBytes32Slot().value = WORD_A;
-        WORD_A.offset(2).getInt256Slot().value = -5;
-        WORD_B.offset(2).getStringSlot().value = "text";
-        WORD_B.offset(3).getBytesSlot().value = hex"beef";
+        SLOT_A.getUint256Slot().value = 1;
+        SLOT_B.getUint256Slot().value = 2;
+        SLOT_A.offset(1).getBooleanSlot().value = true;
+        SLOT_B.offset(1).getBytes32Slot().value = WORD_A;
+        SLOT_A.offset(2).getInt256Slot().value = -5;
+        SLOT_B.offset(2).getStringSlot().value = "text";
+        SLOT_B.offset(3).getBytesSlot().value = hex"beef";
 
-        require(WORD_A.getUint256Slot().value == 1);
-        require(WORD_B.getUint256Slot().value == 2);
-        require(WORD_A.offset(1).getBooleanSlot().value);
-        require(WORD_B.offset(1).getBytes32Slot().value == WORD_A);
-        require(WORD_A.offset(2).getInt256Slot().value == -5);
-        require(keccak256(bytes(WORD_B.offset(2).getStringSlot().value)) == keccak256("text"));
-        require(keccak256(WORD_B.offset(3).getBytesSlot().value) == keccak256(hex"beef"));
+        require(SLOT_A.getUint256Slot().value == 1);
+        require(SLOT_B.getUint256Slot().value == 2);
+        require(SLOT_A.offset(1).getBooleanSlot().value);
+        require(SLOT_B.offset(1).getBytes32Slot().value == WORD_A);
+        require(SLOT_A.offset(2).getInt256Slot().value == -5);
+        require(keccak256(bytes(SLOT_B.offset(2).getStringSlot().value)) == keccak256("text"));
+        require(keccak256(SLOT_B.offset(3).getBytesSlot().value) == keccak256(hex"beef"));
         require(_plain == 0 && _numbers.length == 0);
+    }
+
+    function testSlotsDifferingOnlyAboveBit255AreDistinct() external {
+        bytes64 low = _slotOf(1);
+        bytes64 high = _slotOf((uint512(1) << 300) | 1);
+        low.getUint256Slot().value = 1;
+        high.getUint256Slot().value = 2;
+        require(low.getUint256Slot().value == 1);
+        require(high.getUint256Slot().value == 2);
+    }
+
+    function testDerivedSlotsUseAllOfTheHash() external pure {
+        // A Keccak-512 hash cut to 256 bits would leave the upper half zero.
+        require(uint512(_slotOf(1).deriveArray()) >> 256 != 0);
+        require(uint512(_slotOf(1).deriveMapping(uint256(1))) >> 256 != 0);
+        require(uint512(string("example.main").erc7201Slot()) >> 256 != 0);
     }
 
     function testNamespaceSlotFollowsFormula() external pure {
         string memory namespace = "example.main";
-        bytes32 expected = keccak256(abi.encode(uint256(keccak256(bytes(namespace))) - 1)) & ~bytes32(uint256(0xff));
-        require(namespace.zrc7201Slot() == expected);
-        require(uint256(namespace.zrc7201Slot()) & 0xff == 0);
-        require(string("example.other").zrc7201Slot() != namespace.zrc7201Slot());
-        require(string("").zrc7201Slot() != namespace.zrc7201Slot());
+        bytes64 expected = keccak512(abi.encode(uint512(keccak512(bytes(namespace))) - 1)) & ~bytes64(uint512(0xff));
+        require(namespace.erc7201Slot() == expected);
+        require(uint512(namespace.erc7201Slot()) & 0xff == 0);
+        require(string("example.other").erc7201Slot() != namespace.erc7201Slot());
+        require(string("").erc7201Slot() != namespace.erc7201Slot());
     }
 
     function testNamespacedMappingRoundTrips() external {
-        bytes32 base = string("example.main").zrc7201Slot();
+        bytes64 base = string("example.main").erc7201Slot();
         base.deriveMapping(uint256(1)).getAddressSlot().value = ALICE;
         base.deriveMapping(uint256(2)).getAddressSlot().value = BOB;
         require(base.deriveMapping(uint256(1)).getAddressSlot().value == ALICE);

@@ -17,8 +17,8 @@ import {Math} from "./math/Math.hyp";
  * slot, which a storage pointer cannot address. See MIGRATION-64-BYTE-WORDS.md.
  */
 library Arrays {
-    using SlotDerivation for bytes32;
-    using StorageSlot for bytes32;
+    using SlotDerivation for bytes64;
+    using StorageSlot for bytes64;
 
     /**
      * @dev Sort an array of uint256 (in memory) following the provided comparator function.
@@ -416,7 +416,7 @@ library Arrays {
     function _unsafeLoad(uint256[] storage arr, uint256 pos) private view returns (uint256 value) {
         assembly ("memory-safe") {
             mstore(0x00, arr.slot)
-            let packed := sload(add(keccak256(0x00, 0x40), shr(1, pos)))
+            let packed := sload(add(keccak512(0x00, 0x40), shr(1, pos)))
             value := and(shr(shl(8, and(pos, 1)), packed), shr(256, not(0)))
         }
     }
@@ -427,9 +427,9 @@ library Arrays {
      * WARNING: Only use if you are certain `pos` is lower than the array length.
      */
     function unsafeAccess(address[] storage arr, uint256 pos) internal pure returns (StorageSlot.AddressSlot storage) {
-        bytes32 slot;
+        bytes64 slot;
         assembly ("memory-safe") {
-            slot := shl(256, arr.slot)
+            slot := arr.slot
         }
         return slot.deriveArray().offset(pos).getAddressSlot();
     }
@@ -440,9 +440,9 @@ library Arrays {
      * WARNING: Only use if you are certain `pos` is lower than the array length.
      */
     function unsafeAccess(bytes[] storage arr, uint256 pos) internal pure returns (StorageSlot.BytesSlot storage) {
-        bytes32 slot;
+        bytes64 slot;
         assembly ("memory-safe") {
-            slot := shl(256, arr.slot)
+            slot := arr.slot
         }
         return slot.deriveArray().offset(pos).getBytesSlot();
     }
@@ -453,9 +453,9 @@ library Arrays {
      * WARNING: Only use if you are certain `pos` is lower than the array length.
      */
     function unsafeAccess(string[] storage arr, uint256 pos) internal pure returns (StorageSlot.StringSlot storage) {
-        bytes32 slot;
+        bytes64 slot;
         assembly ("memory-safe") {
-            slot := shl(256, arr.slot)
+            slot := arr.slot
         }
         return slot.deriveArray().offset(pos).getStringSlot();
     }

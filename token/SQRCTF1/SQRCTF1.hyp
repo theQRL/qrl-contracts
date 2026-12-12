@@ -6,7 +6,7 @@ pragma hyperion >=0.0;
 import {ISQRCTF1} from "./ISQRCTF1.hyp";
 import {ISQRCTF1Metadata} from "./extensions/ISQRCTF1Metadata.hyp";
 import {Context} from "../../utils/Context.hyp";
-import {ISQRCTF1Errors} from "../../interfaces/draft-IZRC6093.hyp";
+import {ISQRCTF1Errors} from "../../interfaces/draft-IERC6093.hyp";
 
 /**
  * @dev Implementation of the {ISQRCTF1} interface.

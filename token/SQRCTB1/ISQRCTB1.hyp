@@ -3,13 +3,13 @@
 
 pragma hyperion >=0.0;
 
-import {IZRC165} from "../../utils/introspection/IZRC165.hyp";
+import {IERC165} from "../../utils/introspection/IERC165.hyp";
 
 /**
  * @dev Required interface of an SQRC-TB1 compliant contract. SQRC-TB1 is the QRL counterpart of
  * https://eips.ethereum.org/EIPS/eip-1155[EIP-1155].
  */
-interface ISQRCTB1 is IZRC165 {
+interface ISQRCTB1 is IERC165 {
     /**
      * @dev Emitted when `value` amount of tokens of type `id` are transferred from `from` to `to` by `operator`.
      */

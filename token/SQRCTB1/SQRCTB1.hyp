@@ -7,16 +7,16 @@ import {ISQRCTB1} from "./ISQRCTB1.hyp";
 import {ISQRCTB1MetadataURI} from "./extensions/ISQRCTB1MetadataURI.hyp";
 import {SQRCTB1Utils} from "./utils/SQRCTB1Utils.hyp";
 import {Context} from "../../utils/Context.hyp";
-import {IZRC165, ZRC165} from "../../utils/introspection/ZRC165.hyp";
+import {IERC165, ERC165} from "../../utils/introspection/ERC165.hyp";
 import {Arrays} from "../../utils/Arrays.hyp";
-import {ISQRCTB1Errors} from "../../interfaces/draft-IZRC6093.hyp";
+import {ISQRCTB1Errors} from "../../interfaces/draft-IERC6093.hyp";
 
 /**
  * @dev Implementation of the basic standard multi-token.
  * SQRC-TB1 is the QRL counterpart of https://eips.ethereum.org/EIPS/eip-1155[EIP-1155].
  * Originally based on code by Enjin: https://github.com/enjin/erc-1155
  */
-abstract contract SQRCTB1 is Context, ZRC165, ISQRCTB1, ISQRCTB1MetadataURI, ISQRCTB1Errors {
+abstract contract SQRCTB1 is Context, ERC165, ISQRCTB1, ISQRCTB1MetadataURI, ISQRCTB1Errors {
     using Arrays for uint256[];
     using Arrays for address[];
 
@@ -34,8 +34,8 @@ abstract contract SQRCTB1 is Context, ZRC165, ISQRCTB1, ISQRCTB1MetadataURI, ISQ
         _setURI(uri_);
     }
 
-    /// @inheritdoc IZRC165
-    function supportsInterface(bytes4 interfaceId) public view virtual override(ZRC165, IZRC165) returns (bool) {
+    /// @inheritdoc IERC165
+    function supportsInterface(bytes4 interfaceId) public view virtual override(ERC165, IERC165) returns (bool) {
         return
             interfaceId == type(ISQRCTB1).interfaceId ||
             interfaceId == type(ISQRCTB1MetadataURI).interfaceId ||

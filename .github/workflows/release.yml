@@ -28,7 +28,7 @@ jobs:
       contents: read
     env:
       # Keep equal to HYPC_JS_REF in hyperion-compile.yml.
-      HYPC_JS_REF: f0a69fefe9a31d0538981733323cdab325ed00ea # v0.3.1
+      HYPC_JS_REF: 005b872cb7642dd3eb9de142e15c0af39369ca15 # v0.4.0
     outputs:
       # The exact commit this job validated. The release job releases this
       # commit and no other.
@@ -102,9 +102,11 @@ jobs:
           PREFLIGHT_SHA: ${{ needs.preflight.outputs.sha }}
         # Only the exact commit preflight validated is released. The local
         # `main` that semantic-release commits to is created at that commit.
-        # If main has advanced since this run was triggered, semantic-release
-        # sees a local branch behind the remote and publishes nothing; the run
-        # for the newer commit releases instead.
+        # If main has advanced before semantic-release starts, it sees a local
+        # branch behind the remote and publishes nothing; the run for the newer
+        # commit releases instead. It checks once: a commit that lands after
+        # the release commit is pushed does not stop this run from publishing
+        # the commit it validated. See RELEASE.md.
         run: |
           echo "preflight validated: ${PREFLIGHT_SHA}"
           echo "releasing HEAD:      $(git rev-parse HEAD)"

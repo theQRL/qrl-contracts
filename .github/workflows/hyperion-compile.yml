@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HYPC_JS_REF: f0a69fefe9a31d0538981733323cdab325ed00ea # v0.3.1
+      HYPC_JS_REF: 005b872cb7642dd3eb9de142e15c0af39369ca15 # v0.4.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +60,7 @@ jobs:
   #   permissions:
   #     contents: read
   #   env:
-  #     HYPC_JS_REF: f0a69fefe9a31d0538981733323cdab325ed00ea # v0.3.1
+  #     HYPC_JS_REF: 005b872cb7642dd3eb9de142e15c0af39369ca15 # v0.4.0
   #     # Set to the released go-qrl commit.
   #     GO_QRL_REF: main
   #   steps:

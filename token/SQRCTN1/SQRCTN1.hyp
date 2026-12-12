@@ -8,15 +8,15 @@ import {ISQRCTN1Metadata} from "./extensions/ISQRCTN1Metadata.hyp";
 import {SQRCTN1Utils} from "./utils/SQRCTN1Utils.hyp";
 import {Context} from "../../utils/Context.hyp";
 import {Strings} from "../../utils/Strings.hyp";
-import {IZRC165, ZRC165} from "../../utils/introspection/ZRC165.hyp";
-import {ISQRCTN1Errors} from "../../interfaces/draft-IZRC6093.hyp";
+import {IERC165, ERC165} from "../../utils/introspection/ERC165.hyp";
+import {ISQRCTN1Errors} from "../../interfaces/draft-IERC6093.hyp";
 
 /**
  * @dev Implementation of the SQRC-TN1 Non-Fungible Token Standard, the QRL counterpart of
  * https://eips.ethereum.org/EIPS/eip-721[EIP-721], including the Metadata extension, but not including the Enumerable extension, which is available separately as
  * {SQRCTN1Enumerable}.
  */
-abstract contract SQRCTN1 is Context, ZRC165, ISQRCTN1, ISQRCTN1Metadata, ISQRCTN1Errors {
+abstract contract SQRCTN1 is Context, ERC165, ISQRCTN1, ISQRCTN1Metadata, ISQRCTN1Errors {
     using Strings for uint256;
 
     // Token name
@@ -41,8 +41,8 @@ abstract contract SQRCTN1 is Context, ZRC165, ISQRCTN1, ISQRCTN1Metadata, ISQRCT
         _symbol = symbol_;
     }
 
-    /// @inheritdoc IZRC165
-    function supportsInterface(bytes4 interfaceId) public view virtual override(ZRC165, IZRC165) returns (bool) {
+    /// @inheritdoc IERC165
+    function supportsInterface(bytes4 interfaceId) public view virtual override(ERC165, IERC165) returns (bool) {
         return
             interfaceId == type(ISQRCTN1).interfaceId ||
             interfaceId == type(ISQRCTN1Metadata).interfaceId ||

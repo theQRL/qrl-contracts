@@ -16,126 +16,131 @@ pragma hyperion >=0.0;
  * ```hyperion
  * contract Example {
  *     // Add the library methods
- *     using StorageSlot for bytes32;
- *     using SlotDerivation for bytes32;
+ *     using StorageSlot for bytes64;
+ *     using SlotDerivation for bytes64;
  *
  *     // Declare a namespace
  *     string private constant _NAMESPACE = "<namespace>"; // eg. example.main
  *
  *     function setValueInNamespace(uint256 key, address newValue) internal {
- *         _NAMESPACE.zrc7201Slot().deriveMapping(key).getAddressSlot().value = newValue;
+ *         _NAMESPACE.erc7201Slot().deriveMapping(key).getAddressSlot().value = newValue;
  *     }
  *
  *     function getValueInNamespace(uint256 key) internal view returns (address) {
- *         return _NAMESPACE.zrc7201Slot().deriveMapping(key).getAddressSlot().value;
+ *         return _NAMESPACE.erc7201Slot().deriveMapping(key).getAddressSlot().value;
  *     }
  * }
  * ```
  *
  * TIP: Consider using this library along with {StorageSlot}.
  *
- * NOTE: A storage key is 256 bits wide. A `bytes32` slot holds that key, so `bytes32(uint256(n))` is slot `n`.
+ * NOTE: A storage key is 512 bits wide, and the chain keys storage by all of them. A `bytes64` slot holds that key,
+ * so `bytes64(uint512(n))` is slot `n`. Derived slots are Keccak-512 hashes, as the compiler's are from Hyperion
+ * 0.4.0: all 64 bytes of the hash are the slot.
  *
  * NOTE: This library provides a way to manipulate storage locations in a non-standard way. Tooling for checking
  * upgrade safety will ignore the slots accessed through this library.
  */
 library SlotDerivation {
     /**
-     * @dev Derive a ZRC-7201 slot from a string (namespace). ZRC-7201 is the QRL counterpart of
-     * https://eips.ethereum.org/EIPS/eip-7201[EIP-7201].
+     * @dev Derive an ERC-7201 slot from a string (namespace). This is the formula of
+     * https://eips.ethereum.org/EIPS/eip-7201[EIP-7201] with Keccak-512 and 64-byte words in place of Keccak-256
+     * and 32-byte ones, so the slot of a namespace differs from the one it has on Ethereum:
+     *
+     * `keccak512(abi.encode(uint512(keccak512(bytes(namespace))) - 1)) & ~bytes64(uint512(0xff))`
      */
-    function zrc7201Slot(string memory namespace) internal pure returns (bytes32 slot) {
+    function erc7201Slot(string memory namespace) internal pure returns (bytes64 slot) {
         assembly ("memory-safe") {
-            mstore(0x00, and(sub(keccak256(add(namespace, 0x40), mload(namespace)), 1), shr(256, not(0))))
-            slot := shl(256, and(keccak256(0x00, 0x40), not(0xff)))
+            mstore(0x00, sub(keccak512(add(namespace, 0x40), mload(namespace)), 1))
+            slot := and(keccak512(0x00, 0x40), not(0xff))
         }
     }
 
     /**
      * @dev Add an offset to a slot to get the n-th element of a structure or an array.
      */
-    function offset(bytes32 slot, uint256 pos) internal pure returns (bytes32 result) {
+    function offset(bytes64 slot, uint256 pos) internal pure returns (bytes64 result) {
         unchecked {
-            return bytes32(uint256(slot) + pos);
+            return bytes64(uint512(slot) + pos);
         }
     }
 
     /**
      * @dev Derive the location of the first element in an array from the slot where the length is stored.
      */
-    function deriveArray(bytes32 slot) internal pure returns (bytes32 result) {
+    function deriveArray(bytes64 slot) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
-            mstore(0x00, shr(256, slot))
-            result := shl(256, keccak256(0x00, 0x40))
+            mstore(0x00, slot)
+            result := keccak512(0x00, 0x40)
         }
     }
 
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, address key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, address key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             mstore(0x00, key)
-            mstore(0x40, shr(256, slot))
-            result := shl(256, keccak256(0x00, 0x80))
+            mstore(0x40, slot)
+            result := keccak512(0x00, 0x80)
         }
     }
 
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, bool key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, bool key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             mstore(0x00, iszero(iszero(key)))
-            mstore(0x40, shr(256, slot))
-            result := shl(256, keccak256(0x00, 0x80))
+            mstore(0x40, slot)
+            result := keccak512(0x00, 0x80)
         }
     }
 
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, bytes32 key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, bytes32 key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             mstore(0x00, and(key, shl(256, not(0))))
-            mstore(0x40, shr(256, slot))
-            result := shl(256, keccak256(0x00, 0x80))
+            mstore(0x40, slot)
+            result := keccak512(0x00, 0x80)
         }
     }
 
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, uint256 key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, uint256 key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             mstore(0x00, and(key, shr(256, not(0))))
-            mstore(0x40, shr(256, slot))
-            result := shl(256, keccak256(0x00, 0x80))
+            mstore(0x40, slot)
+            result := keccak512(0x00, 0x80)
         }
     }
 
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, int256 key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, int256 key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             mstore(0x00, signextend(31, key))
-            mstore(0x40, shr(256, slot))
-            result := shl(256, keccak256(0x00, 0x80))
+            mstore(0x40, slot)
+            result := keccak512(0x00, 0x80)
         }
     }
 
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, string memory key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, string memory key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             let length := mload(key)
             let begin := add(key, 0x40)
             let end := add(begin, length)
             let cache := mload(end)
-            mstore(end, shr(256, slot))
-            result := shl(256, keccak256(begin, add(length, 0x40)))
+            mstore(end, slot)
+            result := keccak512(begin, add(length, 0x40))
             mstore(end, cache)
         }
     }
@@ -143,14 +148,14 @@ library SlotDerivation {
     /**
      * @dev Derive the location of a mapping element from the key.
      */
-    function deriveMapping(bytes32 slot, bytes memory key) internal pure returns (bytes32 result) {
+    function deriveMapping(bytes64 slot, bytes memory key) internal pure returns (bytes64 result) {
         assembly ("memory-safe") {
             let length := mload(key)
             let begin := add(key, 0x40)
             let end := add(begin, length)
             let cache := mload(end)
-            mstore(end, shr(256, slot))
-            result := shl(256, keccak256(begin, add(length, 0x40)))
+            mstore(end, slot)
+            result := keccak512(begin, add(length, 0x40))
             mstore(end, cache)
         }
     }

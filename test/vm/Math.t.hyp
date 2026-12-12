@@ -23,7 +23,8 @@ contract MathTest {
 
     function _panicCode(bytes memory data) private pure returns (uint256 code) {
         require(data.length == 68);
-        require(bytes4(data) == 0xdf75fb3b);
+        // Panic(uint512): the start of the Keccak-512 hash of the signature.
+        require(bytes4(data) == 0x137f82bd);
         assembly ("memory-safe") {
             code := mload(add(data, 0x44))
         }

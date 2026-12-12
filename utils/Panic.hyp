@@ -47,11 +47,12 @@ library Panic {
     /// the internal constants with predefined codes.
     ///
     /// Emits the same `Panic(uint512)` revert data as the compiler: the 4-byte
-    /// selector followed by the code as one 64-byte word.
+    /// selector, which is the start of the Keccak-512 hash of that signature
+    /// (Hyperion 0.4.0 and later), followed by the code as one 64-byte word.
     function panic(uint256 code) internal pure {
         assembly ("memory-safe") {
             // The selector is left-aligned in the 64-byte word written at offset 0.
-            mstore(0x00, shl(480, 0xdf75fb3b))
+            mstore(0x00, shl(480, 0x137f82bd))
             mstore(0x04, code)
             revert(0x00, 0x44)
         }

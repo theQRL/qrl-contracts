@@ -4,7 +4,7 @@
 pragma hyperion >=0.0;
 
 import {ISQRCTN1Receiver} from "../ISQRCTN1Receiver.hyp";
-import {ISQRCTN1Errors} from "../../../interfaces/draft-IZRC6093.hyp";
+import {ISQRCTN1Errors} from "../../../interfaces/draft-IERC6093.hyp";
 
 /**
  * @dev Library that provide common SQRC-TN1 utility functions.
